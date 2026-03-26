@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>O2D - Assistant Macro-Tâches GMAO</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#00695C;--green-lt:#00897B;--green-dk:#004D40;--bg:#E0F2F1;
+  --oppr:#1565C0;--oppr-bg:#E3F2FD;--oppr-bd:#90CAF9;
+  --om:#E65100;--om-bg:#FFF3E0;--om-bd:#FFCC80;
+  --cond:#7B1FA2;--cond-bg:#F3E5F5;--cond-bd:#CE93D8;
+  --atp:#00838F;--atp-bg:#E0F7FA;--atp-bd:#80DEEA;
+  --dark:#263238;--gray:#546E7A;--lt:#ECEFF1;
+  --r:14px;--rs:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;min-height:100dvh;color:var(--dark);overflow-x:hidden}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,var(--green-dk),var(--green),var(--green-lt));padding:14px 14px 16px;color:#fff}
+.hdr-row{display:flex;align-items:center;gap:10px}
+.hdr-logo{width:38px;height:38px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:var(--green-dk);flex-shrink:0}
+.hdr h1{font-size:16px;font-weight:800;line-height:1.2}
+.hdr p{font-size:11px;opacity:.85;font-weight:600}
+
+/* TABS */
+.tabs{display:flex;gap:0;background:var(--lt);padding:4px;margin:10px 12px 0;border-radius:var(--rs)}
+.tab{flex:1;padding:10px 6px;border:none;background:transparent;border-radius:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;color:var(--gray);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:all .2s}
+.tab.active{background:#fff;color:var(--green-dk);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.tab .ti{font-size:15px}
+
+/* CONTENT */
+.wrap{padding:10px 12px 80px}
+.panel{display:none}
+.panel.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* TREE */
+.tq{text-align:center;padding:14px 0 10px}
+.tq h2{font-size:15px;font-weight:800;color:var(--green-dk);margin-bottom:3px}
+.tq p{font-size:12px;color:var(--gray);font-weight:600}
+.topts{display:flex;flex-direction:column;gap:8px}
+.tbtn{padding:12px;border:2px solid #E0E0E0;border-radius:var(--rs);background:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:#37474F;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:border-color .15s}
+.tbtn:active{border-color:var(--green);background:var(--bg)}
+.tbtn .bi{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.tbtn .bt{flex:1;min-width:0}
+.tbtn .bs{display:block;font-size:10px;font-weight:600;color:#90A4AE;margin-top:1px}
+.tback{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border:none;background:var(--lt);border-radius:20px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:#607D8B;cursor:pointer;margin-bottom:8px}
+
+/* RESULT CARD */
+.rc{border-radius:var(--r);padding:14px;margin-top:6px}
+.rc.oppr{background:var(--oppr-bg);border:2px solid var(--oppr-bd)}
+.rc.om{background:var(--om-bg);border:2px solid var(--om-bd)}
+.rc.cond{background:var(--cond-bg);border:2px solid var(--cond-bd)}
+.rc.atp{background:var(--atp-bg);border:2px solid var(--atp-bd)}
+.rb{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;color:#fff}
+.rc.oppr .rb{background:var(--oppr)} .rc.om .rb{background:var(--om)} .rc.cond .rb{background:var(--cond)} .rc.atp .rb{background:var(--atp)}
+.rt{font-size:14px;font-weight:800;margin-bottom:10px;color:var(--dark)}
+.st{display:flex;gap:8px;margin-bottom:10px;align-items:flex-start}
+.sn{width:26px;height:26px;min-width:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.rc.oppr .sn{background:var(--oppr)} .rc.om .sn{background:var(--om)} .rc.cond .sn{background:var(--cond)} .rc.atp .sn{background:var(--atp)}
+.sc{flex:1;min-width:0}
+.sc strong{display:block;font-size:12px;font-weight:800;margin-bottom:1px}
+.sc span{font-size:11px;color:var(--gray);font-weight:600;line-height:1.4;display:block;word-break:break-word}
+.rw{margin-top:10px;padding:8px 10px;border-radius:var(--rs);font-size:11px;font-weight:700;line-height:1.4;word-break:break-word}
+.rc.oppr .rw{background:rgba(21,101,192,.1);color:var(--oppr)}
+.rc.om .rw{background:rgba(230,81,0,.1);color:var(--om)}
+.rc.cond .rw{background:rgba(123,31,162,.1);color:var(--cond)}
+.rc.atp .rw{background:rgba(0,131,143,.1);color:var(--atp)}
+.ri{margin-top:8px;padding:8px 10px;border-radius:var(--rs);font-size:10px;font-weight:600;line-height:1.5;background:rgba(0,0,0,.04);color:var(--gray);word-break:break-word}
+.ri strong{color:#37474F}
+
+/* SEARCH */
+.srch{position:relative;margin-bottom:10px}
+.srch-i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:16px;color:#90A4AE;pointer-events:none}
+.srch input{width:100%;padding:11px 10px 11px 36px;border:2px solid #E0E0E0;border-radius:var(--rs);font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;color:var(--dark);outline:none;background:#FAFAFA}
+.srch input:focus{border-color:var(--green);background:#fff}
+.srch input::placeholder{color:#B0BEC5}
+.frow{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+.fc{padding:5px 9px;border:2px solid #E0E0E0;border-radius:20px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:#78909C;cursor:pointer;background:#fff;white-space:nowrap}
+.fc.a-all{border-color:var(--green);color:var(--green);background:var(--bg)}
+.fc.a-oppr{border-color:var(--oppr);color:var(--oppr);background:var(--oppr-bg)}
+.fc.a-om{border-color:var(--om);color:var(--om);background:var(--om-bg)}
+.fc.a-cond{border-color:var(--cond);color:var(--cond);background:var(--cond-bg)}
+.fc.a-atp{border-color:var(--atp);color:var(--atp);background:var(--atp-bg)}
+.fc.a-ag{border-color:var(--green);color:var(--green);background:var(--bg)}
+.sres{display:flex;flex-direction:column;gap:5px}
+.si{padding:10px;border-radius:var(--rs);border:2px solid transparent;cursor:pointer;display:flex;align-items:center;gap:8px}
+.si:active{opacity:.85}
+.si.oppr{background:var(--oppr-bg);border-color:var(--oppr-bd)}
+.si.om{background:var(--om-bg);border-color:var(--om-bd)}
+.si.cond{background:var(--cond-bg);border-color:var(--cond-bd)}
+.si.atp{background:var(--atp-bg);border-color:var(--atp-bd)}
+.si-b{padding:2px 6px;border-radius:4px;font-size:9px;font-weight:800;color:#fff;flex-shrink:0;text-transform:uppercase}
+.si.oppr .si-b{background:var(--oppr)} .si.om .si-b{background:var(--om)} .si.cond .si-b{background:var(--cond)} .si.atp .si-b{background:var(--atp)}
+.si-n{flex:1;min-width:0;font-size:12px;font-weight:700;color:#37474F;line-height:1.3;word-break:break-word}
+.si-a{font-size:10px;font-weight:600;color:#90A4AE;display:block;margin-top:1px}
+.si-ar{color:#B0BEC5;font-size:14px;flex-shrink:0}
+.scnt{text-align:center;padding:4px;font-size:11px;font-weight:700;color:#90A4AE}
+.nores{text-align:center;padding:24px 12px;color:#90A4AE}
+.nores .ni{font-size:36px;margin-bottom:8px}
+.nores p{font-size:12px;font-weight:700}
+
+/* OVERLAY */
+.ov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:100}
+.ov.show{display:flex;align-items:flex-end;justify-content:center}
+.ov-c{background:#fff;border-radius:var(--r) var(--r) 0 0;padding:14px 12px 28px;width:100%;max-width:600px;max-height:90vh;max-height:90dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:sUp .3s ease}
+@keyframes sUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.ov-h{width:32px;height:4px;background:#CFD8DC;border-radius:2px;margin:0 auto 10px}
+.ov-x{display:block;margin:12px auto 0;padding:10px 24px;border:none;border-radius:var(--rs);background:var(--lt);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--gray);cursor:pointer}
+
+/* LEGEND */
+.leg{margin-top:12px;padding:12px;background:#fff;border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.leg h3{font-size:12px;font-weight:800;color:var(--green-dk);margin-bottom:8px}
+.leg-i{display:flex;align-items:flex-start;gap:7px;padding:5px 0;border-bottom:1px solid var(--lt)}
+.leg-i:last-child{border:none}
+.leg-d{width:10px;height:10px;border-radius:3px;flex-shrink:0;margin-top:2px}
+.leg-d.oppr{background:var(--oppr)} .leg-d.om{background:var(--om)} .leg-d.cond{background:var(--cond)} .leg-d.atp{background:var(--atp)}
+.leg-l{font-size:11px;font-weight:700;color:#455A64;line-height:1.3}
+.leg-ds{font-size:9px;font-weight:600;color:#90A4AE;line-height:1.3}
+
+/* TABLET+ */
+@media(min-width:600px){
+  .hdr{padding:18px 24px 20px}
+  .hdr h1{font-size:20px} .hdr p{font-size:12px}
+  .tabs{margin:12px 24px 0;padding:5px}
+  .tab{font-size:14px;padding:12px}
+  .wrap{padding:12px 24px 80px;max-width:700px;margin:0 auto}
+  .tq h2{font-size:17px}
+  .tbtn{padding:14px 16px;font-size:14px}
+  .tbtn .bi{width:42px;height:42px;font-size:20px}
+  .rc{padding:18px}
+  .sn{width:30px;height:30px;min-width:30px;font-size:13px}
+  .sc strong{font-size:13px} .sc span{font-size:12px}
+  .si{padding:12px 14px}
+  .si-n{font-size:13px}
+  .ov-c{border-radius:var(--r);margin-bottom:40px;padding:20px 18px 36px;max-height:85vh}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-row">
+    <div class="hdr-logo">O2D</div>
+    <div><h1>Assistant Macro-Tâches</h1><p>Comment gérer ma tâche dans la GMAO ?</p></div>
+  </div>
+</div>
+
+<div class="tabs" id="tabBar">
+  <button class="tab active" id="tab-tree" ontouchend="switchTab('tree')" onclick="switchTab('tree')"><span class="ti">🌳</span> Arbre</button>
+  <button class="tab" id="tab-search" ontouchend="switchTab('search')" onclick="switchTab('search')"><span class="ti">🔍</span> Recherche</button>
+</div>
+
+<div class="wrap">
+  <!-- TREE PANEL -->
+  <div class="panel active" id="panel-tree">
+    <div id="tree-container"></div>
+    <div class="leg" id="leg1">
+      <h3>📖 Légende rapide</h3>
+      <div class="leg-i"><div class="leg-d oppr"></div><div><div class="leg-l">OPPR — Numérotée (ex: 2-8, 3-14...)</div><div class="leg-ds">En cours début de service → Validée fin de service (même si pas terminée)</div></div></div>
+      <div class="leg-i"><div class="leg-d om"></div><div><div class="leg-l">OM — Ordre de Modification (contient "OM")</div><div class="leg-ds">Validée uniquement quand 100% terminée</div></div></div>
+      <div class="leg-i"><div class="leg-d atp"></div><div><div class="leg-l">ATP — Autre Travaux Programmé (contient "ATP")</div><div class="leg-ds">DI spécifique → Ne PAS créer de DI GENE → Valider quand 100% terminé</div></div></div>
+      <div class="leg-i"><div class="leg-d cond"></div><div><div class="leg-l">Conditionnelle — Ni numéro, ni "OM", ni "ATP"</div><div class="leg-ds">Créer DI GENE → En cours → Validée quand 100% terminée</div></div></div>
+    </div>
+  </div>
+
+  <!-- SEARCH PANEL -->
+  <div class="panel" id="panel-search">
+    <div class="srch">
+      <span class="srch-i">🔍</span>
+      <input type="text" id="searchInput" placeholder="Tape le nom de ta macro-tâche..." oninput="doSearch()">
+    </div>
+    <div class="frow" id="typeFilters">
+      <button class="fc a-all" data-type="all" onclick="setTF('all')">Tous</button>
+      <button class="fc" data-type="OPPR" onclick="setTF('OPPR')">📋 OPPR</button>
+      <button class="fc" data-type="OM" onclick="setTF('OM')">🔧 OM</button>
+      <button class="fc" data-type="ATP" onclick="setTF('ATP')">🔄 ATP</button>
+      <button class="fc" data-type="CONDITIONNELLE" onclick="setTF('CONDITIONNELLE')">⚡ Cond.</button>
+    </div>
+    <div class="frow" id="agentFilters">
+      <button class="fc a-ag" data-agent="all" onclick="setAF('all')">Tous agents</button>
+      <button class="fc" data-agent="PORTE" onclick="setAF('PORTE')">🚪 Porte</button>
+      <button class="fc" data-agent="AI" onclick="setAF('AI')">🔩 AI</button>
+      <button class="fc" data-agent="PEINTRE" onclick="setAF('PEINTRE')">🎨 Peintre</button>
+    </div>
+    <div class="sres" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="ov" id="overlay">
+  <div class="ov-c" id="overlayCard">
+    <div class="ov-h"></div>
+    <div id="overlayContent"></div>
+    <button class="ov-x" onclick="closeOv()">✕ Fermer</button>
+  </div>
+</div>
+
+<script>
+// DATABASE
+const TASKS=[
+{n:"1-2 O2D : Essai portes",t:"OPPR",a:"PORTE"},
+{n:"2-8 O2D : Travaux portes 1/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"2-13 O2D : Travaux portes 2/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"3-1 O2D : Travaux portes 3/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"3-4 O2D : Travaux portes 4/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"3-7 O2D : Travaux portes 5/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"3-10 O2D : Travaux portes 6/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"3-13 O2D : Travaux portes 7/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"5-1 O2D : Travaux portes 8/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"5-4 O2D : Travaux portes 9/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"5-7 O2D : Travaux portes 10/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"5-10 O2D : Travaux portes 11/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"5-13 O2D : Travaux portes 12/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"5-16 O2D : Travaux portes 13/13",t:"OPPR",a:"PORTE",info:"portes"},
+{n:"9-7 O2D : Remontage des vasques portes 1/2",t:"OPPR",a:"PORTE"},
+{n:"9-12 O2D : Portes AEL",t:"OPPR",a:"PORTE"},
+{n:"9-13 O2D : Remontage des vasques portes 2/2",t:"OPPR",a:"PORTE"},
+{n:"10-1 O2D : Essais de sortie portes",t:"OPPR",a:"PORTE"},
+{n:"O2D : ATP minirupteur",t:"ATP",a:"PORTE",info:"atp_mini"},
+{n:"O2D : ATP stabilisateur",t:"ATP",a:"PORTE",info:"atp_stab"},
+{n:"O2D : Retrait des guirlandes + mise en service des portes de salles",t:"CONDITIONNELLE",a:"PORTE"},
+{n:"1-1 O2D : Visite d'entrée + Essai éclairage",t:"OPPR",a:"AI"},
+{n:"1-4 O2D : ETR/RCD Mesure CP/CG",t:"OPPR",a:"AI"},
+{n:"1-6 O2D : Dépose clayettes remorques",t:"OPPR",a:"AI"},
+{n:"1-7 O2D : Dépose des vasques + main courante 1/2",t:"OPPR",a:"AI"},
+{n:"2-1 O2D : Dépose des vasques + main courante 2/2",t:"OPPR",a:"AI"},
+{n:"2-3 C.APPUI : Dépose des tôles sous emmarchements",t:"OPPR",a:"AI"},
+{n:"2-9 O2D : AI R1 1/4",t:"OPPR",a:"AI"},{n:"2-14 O2D : AI R2 1/4",t:"OPPR",a:"AI"},
+{n:"3-2 O2D : AI R1 2/4",t:"OPPR",a:"AI"},{n:"3-5 O2D : AI R2 2/4",t:"OPPR",a:"AI"},
+{n:"3-8 O2D : AI R1 3/4",t:"OPPR",a:"AI"},{n:"3-11 O2D : AI R2 3/4",t:"OPPR",a:"AI"},
+{n:"3-14 O2D : AI R1 4/4",t:"OPPR",a:"AI"},{n:"4-1 O2D : AI R2 4/4",t:"OPPR",a:"AI"},
+{n:"5-2 O2D : AI R3 1/4",t:"OPPR",a:"AI"},{n:"5-5 O2D : AI R7 1/4",t:"OPPR",a:"AI"},
+{n:"5-8 O2D : AI R3 2/4",t:"OPPR",a:"AI"},
+{n:"5-9 O2D : Traitement corrosion trappe BPOE R4",t:"OPPR",a:"AI"},
+{n:"5-11 O2D : AI R7 2/4",t:"OPPR",a:"AI"},{n:"5-14 O2D : AI R3 3/4",t:"OPPR",a:"AI"},
+{n:"5-15 O2D : Corrosion anneau intercirculation",t:"OPPR",a:"AI"},
+{n:"5-17 O2D : AI R7 3/4",t:"OPPR",a:"AI"},
+{n:"6-1 O2D : Remontage trappe BPOE",t:"OPPR",a:"AI"},{n:"6-2 O2D : AI R3 4/4",t:"OPPR",a:"AI"},
+{n:"6-3 O2D : Traitement corrosion remorques (encadrement de baie)",t:"OPPR",a:"AI"},
+{n:"6-4 O2D : Remontage tôles ss caisse 1/2",t:"OPPR",a:"AI"},
+{n:"6-5 O2D : AI R7 4/4",t:"OPPR",a:"AI"},
+{n:"6-6 O2D : Traitement corrosion remorques (tôlage de face)",t:"OPPR",a:"AI"},
+{n:"6-7 O2D : AI R5 1/4",t:"OPPR",a:"AI"},
+{n:"6-8 O2D : Corrosion portes (glissières/encadrement)",t:"OPPR",a:"AI"},
+{n:"6-9 O2D : RPL grilles de clim",t:"OPPR",a:"AI"},{n:"6-10 O2D : AI R6 1/4",t:"OPPR",a:"AI"},
+{n:"7-1 O2D : AI R6 2/4",t:"OPPR",a:"AI"},{n:"7-3 O2D : AI R5 2/4",t:"OPPR",a:"AI"},
+{n:"7-5 O2D : AI R6 3/4",t:"OPPR",a:"AI"},{n:"7-7 O2D : AI R5 3/4",t:"OPPR",a:"AI"},
+{n:"7-9 O2D : AI R6 4/4",t:"OPPR",a:"AI"},{n:"7-10 O2D : AI R5 4/4",t:"OPPR",a:"AI"},
+{n:"7-11 O2D : Poste WC (sous caisse + int) 1/2",t:"OPPR",a:"AI"},
+{n:"7-13 O2D : AI R8 1/5",t:"OPPR",a:"AI"},
+{n:"7-14 O2D : Remontage tôles sous caisse 2/2",t:"OPPR",a:"AI"},
+{n:"8-1 O2D : AI R8 2/5",t:"OPPR",a:"AI"},{n:"8-3 O2D : Poste WC (int) 2/2",t:"OPPR",a:"AI"},
+{n:"8-4 O2D : Démontage mains montoire motrices",t:"OPPR",a:"AI"},
+{n:"9-1 O2D : Trvx AI M1",t:"OPPR",a:"AI"},{n:"9-2 O2D : AI R4 1/2",t:"OPPR",a:"AI"},
+{n:"9-3 O2D : Remontage mains montoire motrices",t:"OPPR",a:"AI"},
+{n:"9-4 O2D : AI R8 3/5",t:"OPPR",a:"AI"},{n:"9-5 O2D : Trvx AI M2",t:"OPPR",a:"AI"},
+{n:"9-6 O2D : Démontage (poignée, porte-manteau, distributeur savon) avant pelliculage WC",t:"OPPR",a:"AI"},
+{n:"9-8 O2D : AI R4 2/2",t:"OPPR",a:"AI"},{n:"9-9 O2D : Trvx AI M1",t:"OPPR",a:"AI"},
+{n:"9-10 O2D : Trvx AI M2",t:"OPPR",a:"AI"},{n:"9-11 O2D : AI R8 4/5",t:"OPPR",a:"AI"},
+{n:"9-14 O2D : Plateforme intercirculation + remontage clayette, main courante + retrait des guirlandes",t:"OPPR",a:"AI"},
+{n:"10-2 O2D : RCD Maintien de service + OBA + mesure CP/CG",t:"OPPR",a:"AI"},
+{n:"10-3 O2D : Essais éclairage remorque + Prise de courant et CC + éclairage cabines + WC + lave mains",t:"OPPR",a:"AI"},
+{n:"10-4 O2D : AI R8 5/5",t:"OPPR",a:"AI"},
+{n:"12-1 O2D : Remise en service des CC lave-main",t:"OPPR",a:"AI"},
+{n:"12-4 O2D : RA salles voyageurs",t:"OPPR",a:"AI"},
+{n:"12-5 O2D : Démontage (poignée, porte-manteau, distributeur savon) après pelliculage WC",t:"OPPR",a:"AI"},
+{n:"12-6 O2D : RA salles voyageurs",t:"OPPR",a:"AI"},
+{n:"O2D : OM LED R1 1/4",t:"OM",a:"AI"},{n:"O2D : OM LED R1 2/4",t:"OM",a:"AI"},
+{n:"O2D : OM LED R1 3/4",t:"OM",a:"AI"},{n:"O2D : OM LED R1 4/4",t:"OM",a:"AI"},
+{n:"O2D : OM LED R2 1/3",t:"OM",a:"AI"},{n:"O2D : OM LED R2 2/3",t:"OM",a:"AI"},
+{n:"O2D : OM LED R2 3/3",t:"OM",a:"AI"},{n:"O2D : OM LED R3 1/3",t:"OM",a:"AI"},
+{n:"O2D : OM LED R3 2/3",t:"OM",a:"AI"},{n:"O2D : OM LED R3 3/3",t:"OM",a:"AI"},
+{n:"O2D : OM LED R4 1/4",t:"OM",a:"AI"},{n:"O2D : OM LED R4 2/4",t:"OM",a:"AI"},
+{n:"O2D : OM LED R4 3/4",t:"OM",a:"AI"},{n:"O2D : OM LED R4 4/4",t:"OM",a:"AI"},
+{n:"O2D : OM LED R5 1/3",t:"OM",a:"AI"},{n:"O2D : OM LED R5 2/3",t:"OM",a:"AI"},
+{n:"O2D : OM LED R5 3/3",t:"OM",a:"AI"},{n:"O2D : OM LED R7 1/3",t:"OM",a:"AI"},
+{n:"O2D : OM LED R7 2/3",t:"OM",a:"AI"},{n:"O2D : OM LED R7 3/3",t:"OM",a:"AI"},
+{n:"O2D : OM LED R8 1/4",t:"OM",a:"AI"},{n:"O2D : OM LED R8 2/4",t:"OM",a:"AI"},
+{n:"O2D : OM LED R8 3/4",t:"OM",a:"AI"},{n:"O2D : OM LED R8 4/4",t:"OM",a:"AI"},
+{n:"O2D : OM LED M2 1/4",t:"OM",a:"AI"},{n:"O2D : OM LED M2 2/4",t:"OM",a:"AI"},
+{n:"O2D : OM LED M2 3/4",t:"OM",a:"AI"},{n:"O2D : OM LED M2 4/4",t:"OM",a:"AI"},
+{n:"O2D : OM Vanne à boule 1/2",t:"OM",a:"AI"},{n:"O2D : OM Vanne à boule 2/2",t:"OM",a:"AI"},
+{n:"O2D : OM 11 C7 380 Siege SAVAS M1",t:"OM",a:"AI"},
+{n:"O2D : OM 11 C7 380 Siege SAVAS M2",t:"OM",a:"AI"},
+{n:"O2D : OM Local ASCT (méca) 1/2",t:"OM",a:"AI"},{n:"O2D : OM Local ASCT (méca) 2/2",t:"OM",a:"AI"},
+{n:"O2D : OM Local ASCT (élec) 1/2",t:"OM",a:"AI"},{n:"O2D : OM Local ASCT (élec) 2/2",t:"OM",a:"AI"},
+{n:"O2D : OM KIOSQUE",t:"OM",a:"AI"},{n:"O2D : Essais de Validation OM",t:"OM",a:"AI"},
+{n:"SIRAIL : OM LED R6 1/3",t:"OM",a:"AI"},{n:"SIRAIL : OM LED R6 2/3",t:"OM",a:"AI"},
+{n:"SIRAIL : OM LED R6 3/3",t:"OM",a:"AI"},{n:"SIRAIL : OM LED fin de R6 + début M1",t:"OM",a:"AI"},
+{n:"SIRAIL : OM LED M1 (cabine)",t:"OM",a:"AI"},{n:"SIRAIL : OM LED M1",t:"OM",a:"AI"},
+{n:"O2D : Corrosion pied de caisse, butée anti rotation, AED, GRB",t:"CONDITIONNELLE",a:"AI"},
+{n:"O2D : Renfort AI / dépose WC",t:"CONDITIONNELLE",a:"AI"},
+{n:"O2D : Renfort AI / Repose WC",t:"CONDITIONNELLE",a:"AI"},
+{n:"O2D : AI Repose réservoirs WC",t:"CONDITIONNELLE",a:"AI"},
+{n:"O2D : Mise en place guirlandes",t:"CONDITIONNELLE",a:"AI"},
+{n:"1-3 O2D : Corrosion vitre latérales M1/M2",t:"OPPR",a:"PEINTRE"},
+{n:"2-2 O2D : Nett + visite corrosion emmarchement 1/2",t:"OPPR",a:"PEINTRE"},
+{n:"2-10 O2D : Nett + visite corrosion emmarchement 2/2",t:"OPPR",a:"PEINTRE"},
+{n:"2-15 O2D : Peinture REVEPOXY emmarchement",t:"OPPR",a:"PEINTRE"},
+{n:"2-16 O2D : Nett corrosion motrice + peinture REVEPOXY coffre sain clim cabine + WC",t:"OPPR",a:"PEINTRE"},
+{n:"3-3 O2D : Corrosion toiture remorque + gouttière 1/8",t:"OPPR",a:"PEINTRE"},
+{n:"3-6 O2D : Corrosion toiture remorque + gouttière 2/8",t:"OPPR",a:"PEINTRE"},
+{n:"3-9 O2D : Corrosion toiture remorque + gouttière 3/8",t:"OPPR",a:"PEINTRE"},
+{n:"3-12 O2D : Corrosion toiture remorque + gouttière 4/8",t:"OPPR",a:"PEINTRE"},
+{n:"3-15 O2D : Corrosion toiture remorque + gouttière 5/8",t:"OPPR",a:"PEINTRE"},
+{n:"5-3 O2D : Corrosion toiture remorque + gouttière 6/8",t:"OPPR",a:"PEINTRE"},
+{n:"5-6 O2D : Corrosion toiture remorque + gouttière 7/8",t:"OPPR",a:"PEINTRE"},
+{n:"5-12 O2D : Corrosion toiture remorque + gouttière 8/8",t:"OPPR",a:"PEINTRE"},
+{n:"5-18 O2D : Corrosion motrices (tôlage de face)",t:"OPPR",a:"PEINTRE"},
+{n:"7-2 O2D : Reprise peinture porte office bar 1/2",t:"OPPR",a:"PEINTRE"},
+{n:"7-4 O2D : Peinture poignées porte de salle 1/2",t:"OPPR",a:"PEINTRE"},
+{n:"7-6 O2D : Reprise peinture porte office bar 2/2",t:"OPPR",a:"PEINTRE"},
+{n:"7-8 O2D : Peinture poignées porte de salle 2/2",t:"OPPR",a:"PEINTRE"},
+{n:"7-12 O2D : Peinture suite à traitement corrosion coffres + emmarchement",t:"OPPR",a:"PEINTRE"},
+{n:"8-2 O2D : Reprise peinture batis 1/2",t:"OPPR",a:"PEINTRE"},
+{n:"9-15 O2D : Reprise peinture batis 2/2",t:"OPPR",a:"PEINTRE"},
+{n:"O2D : Travaux baies / fenêtre latérale",t:"CONDITIONNELLE",a:"PEINTRE"},
+];
+
+const TASK_INFO={
+  portes:'ℹ️ <strong>Travaux portes :</strong> couvrent tous les travaux portes <strong>SAUF les ATP</strong> (minirupteur et stabilisateur = DI dédiées).<br>CRC : Réglages portes, Travaux portes, Essais entrée/sortie portes.',
+  atp_mini:'ℹ️ <strong>Code opération :</strong> PMRPO<br><strong>Libellé :</strong> ATP REMPLACER MINI-RUPTEUR BP OP',
+  atp_stab:'ℹ️ <strong>Code opération :</strong> PSPD-'
+};
+
+const PROCS={
+  OPPR:{b:"📋 OPPR",t:"Macro-tâche OPPR (numérotée)",c:"oppr",
+    s:[{t:"Début de service",d:"Passer l'OT EN COURS dès la prise de service. Ex : 2-9 O2D : AI R1 1/4"},
+       {t:"Réalise les travaux",d:"Effectue les opérations prévues dans le CRC associé."},
+       {t:"Fin de service",d:"VALIDE l'OT, MÊME SI les travaux ne sont pas terminés."},
+       {t:"Service suivant",d:"Passe EN COURS le nouvel OT prévu. Ex : 3-2 O2D : AI R1 2/4"},
+       {t:"Plus d'OT prévu ?",d:"Tous les OT consommés ? Créer une DI GENE et la laisser en cours jusqu'à fin des travaux."}],
+    w:"⚠️ Toujours valider en fin de service ! DI GENE seulement si tous les OT sont consommés (étape 5)."},
+  OM:{b:"🔧 OM",t:"DI OM (Ordre de Modification)",c:"om",
+    s:[{t:"Début des travaux",d:"Passe la DI EN COURS quand tu commences l'OM."},
+       {t:"Réalise l'OM",d:"Effectue l'intégralité de l'Ordre de Modification. 1h, 6h, 3 jours..."},
+       {t:"Validation",d:"VALIDE la DI UNIQUEMENT quand l'OM est réalisé à 100%."}],
+    w:"⚠️ Ne JAMAIS valider une DI OM partiellement réalisée ! 100% terminé uniquement."},
+  ATP:{b:"🔄 ATP",t:"ATP (Autre Travaux Programmé)",c:"atp",
+    s:[{t:"Trouver la DI spécifique",d:"Cherche dans OSMOSE la DI dédiée. NE PAS CRÉER de DI GENE !"},
+       {t:"Passe en cours",d:"Passe la DI spécifique de l'ATP EN COURS."},
+       {t:"Réalise l'ATP",d:"Effectue l'intégralité de l'ATP. 1h, 6h, 3 jours..."},
+       {t:"Validation",d:"VALIDE la DI de l'ATP quand c'est terminé à 100%."}],
+    w:"🚨 JAMAIS de DI GENE pour un ATP ! Si la DI n'est pas validée, le compteur ne se remet pas à 0."},
+  CONDITIONNELLE:{b:"⚡ COND.",t:"DI GENE (Conditionnelle)",c:"cond",
+    s:[{t:"Avant de commencer",d:"CRÉE une DI GENE dans OSMOSE. Pas de gamme prévue !"},
+       {t:"Notifier la DI",d:"Faire notifier la DI GENE par la COPROD."},
+       {t:"Passe en cours",d:"Passe ta DI GENE EN COURS avant de démarrer."},
+       {t:"Réalise les travaux",d:"Effectue l'opération. 1h, 6h, 3 jours..."},
+       {t:"Validation",d:"VALIDE la DI quand 100% terminé. Mettre le temps dépose + repose de l'organe."}],
+    w:"⚠️ Pas de gamme prévue → tu DOIS créer une DI GENE ! Valide que quand c'est 100% fini."}
+};
+
+function numSort(n){const m=n.match(/^(\d+)-(\d+)/);return m?parseInt(m[1])*1000+parseInt(m[2]):999999}
+
+let cTF='all',cAF='all',tH=[];
+
+// TABS
+function switchTab(tab){
+  event&&event.preventDefault&&event.preventDefault();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('panel-'+tab).classList.add('active');
+  if(tab==='search'){setTimeout(()=>document.getElementById('searchInput').focus(),150);doSearch()}
+}
+
+// TREE
+function renderTree(step){
+  const el=document.getElementById('tree-container');
+  if(step==='start'){
+    tH=[];
+    el.innerHTML='<div class="tq"><h2>Quel type de macro-tâche ?</h2><p>Regarde le nom et réponds :</p></div>'+
+    '<div class="topts">'+
+    '<button class="tbtn" onclick="tNav(\'q_n\')"><div class="bi" style="background:var(--oppr-bg);color:var(--oppr)">🔢</div><div class="bt">Elle a un <strong>numéro</strong> (ex: 2-8, 3-14...)<span class="bs">Commence par X-Y</span></div></button>'+
+    '<button class="tbtn" onclick="tNav(\'q_o\')"><div class="bi" style="background:var(--om-bg);color:var(--om)">🔧</div><div class="bt">Elle contient <strong>"OM"</strong><span class="bs">Ex: OM LED, OM Vanne...</span></div></button>'+
+    '<button class="tbtn" onclick="tNav(\'q_a\')"><div class="bi" style="background:var(--atp-bg);color:var(--atp)">🔄</div><div class="bt">Elle contient <strong>"ATP"</strong><span class="bs">Ex: ATP minirupteur, ATP stab.</span></div></button>'+
+    '<button class="tbtn" onclick="tNav(\'q_c\')"><div class="bi" style="background:var(--cond-bg);color:var(--cond)">⚡</div><div class="bt"><strong>Ni numéro, ni OM, ni ATP</strong><span class="bs">Pointillés dans le planning</span></div></button>'+
+    '</div>';
+  } else {
+    const map={q_n:'OPPR',q_o:'OM',q_a:'ATP',q_c:'CONDITIONNELLE'};
+    tH.push('start');
+    el.innerHTML='<button class="tback" onclick="tBack()">← Retour</button>'+mkCard(map[step]);
+  }
+}
+function tNav(s){renderTree(s);window.scrollTo({top:0,behavior:'smooth'})}
+function tBack(){renderTree(tH.pop()||'start')}
+
+function mkCard(type,name,info){
+  const p=PROCS[type];
+  let h='<div class="rc '+p.c+'"><div class="rb">'+p.b+'</div>';
+  if(name) h+='<div style="font-size:11px;font-weight:600;color:var(--gray);margin-bottom:6px;word-break:break-word">'+name+'</div>';
+  h+='<div class="rt">'+p.t+'</div>';
+  p.s.forEach((s,i)=>{h+='<div class="st"><div class="sn">'+(i+1)+'</div><div class="sc"><strong>'+s.t+'</strong><span>'+s.d+'</span></div></div>'});
+  h+='<div class="rw">'+p.w+'</div>';
+  if(info&&TASK_INFO[info]) h+='<div class="ri">'+TASK_INFO[info]+'</div>';
+  h+='</div>';
+  return h;
+}
+
+// SEARCH
+function setTF(type){
+  cTF=type;
+  document.querySelectorAll('#typeFilters .fc').forEach(c=>{
+    c.className='fc';
+    if(c.dataset.type===type){
+      const m={all:'a-all',OPPR:'a-oppr',OM:'a-om',CONDITIONNELLE:'a-cond',ATP:'a-atp'};
+      c.classList.add(m[type]);
+    }
+  });doSearch()
+}
+function setAF(agent){
+  cAF=agent;
+  document.querySelectorAll('#agentFilters .fc').forEach(c=>{
+    c.className='fc';
+    if(c.dataset.agent===agent) c.classList.add('a-ag');
+  });doSearch()
+}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,' ').replace(/\s+/g,' ').trim()}
+
+function doSearch(){
+  const q=norm(document.getElementById('searchInput').value);
+  const r=document.getElementById('searchResults');
+  let f=TASKS.filter(t=>{
+    if(cTF!=='all'&&t.t!==cTF)return false;
+    if(cAF!=='all'&&t.a!==cAF)return false;
+    if(q.length>0){const tn=norm(t.n);return q.split(' ').filter(w=>w).every(w=>tn.includes(w))}
+    return true;
+  });
+  if(!f.length){r.innerHTML='<div class="nores"><div class="ni">🔍</div><p>Aucune macro-tâche trouvée</p></div>';return}
+  const to={OPPR:0,OM:1,ATP:2,CONDITIONNELLE:3};
+  f.sort((a,b)=>{const d=to[a.t]-to[b.t];return d?d:numSort(a.n)-numSort(b.n)});
+  let h='<div class="scnt">'+f.length+' résultat'+(f.length>1?'s':'')+'</div>';
+  f.forEach(t=>{
+    const cl=t.t==='OPPR'?'oppr':t.t==='OM'?'om':t.t==='ATP'?'atp':'cond';
+    const lb=t.t==='OPPR'?'OPPR':t.t==='OM'?'OM':t.t==='ATP'?'ATP':'COND.';
+    const em=t.a==='PORTE'?'🚪':t.a==='AI'?'🔩':'🎨';
+    h+='<div class="si '+cl+'" onclick="showD(\''+encodeURIComponent(t.n)+'\',\''+t.t+'\',\''+t.a+'\',\''+(t.info||'')+'\')">';
+    h+='<div class="si-b">'+lb+'</div><div class="si-n">'+hl(t.n,q)+'<span class="si-a">'+em+' '+t.a+'</span></div><div class="si-ar">›</div></div>';
+  });
+  r.innerHTML=h;
+}
+function hl(t,q){
+  if(!q)return t;
+  q.split(' ').filter(w=>w.length>1).forEach(w=>{t=t.replace(new RegExp('('+w+')','gi'),'<mark style="background:#FFEB3B;border-radius:2px;padding:0 1px">$1</mark>')});
+  return t;
+}
+
+// OVERLAY
+function showD(en,type,agent,info){
+  const n=decodeURIComponent(en);
+  const em=agent==='PORTE'?'🚪':agent==='AI'?'🔩':'🎨';
+  document.getElementById('overlayContent').innerHTML='<div style="display:flex;align-items:center;gap:6px;margin-bottom:10px"><span style="font-size:20px">'+em+'</span><span style="font-size:12px;font-weight:700;color:var(--gray)">Agent '+agent+'</span></div>'+mkCard(type,n,info||null);
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeOv(){
+  document.getElementById('overlay').classList.remove('show');
+  document.body.style.overflow='';
+}
+document.getElementById('overlay').addEventListener('click',function(e){
+  if(e.target===this)closeOv();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+
+// INIT
+renderTree('start');
+</script>
+</body>
+</html>
